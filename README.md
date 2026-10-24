@@ -23,3 +23,48 @@ Track cost per successfully accepted email, provider error rates, queue latency,
 
 
 “Catch email delivery failures before deployment, explain failures in production, and recover automatically when it is safe.”
+
+
+Phase 1 — Reliable email engine
+
+Goal: Build a dependable foundation.
+- FastAPI email API with idempotency keys
+- PostgreSQL jobs and transactional outbox
+- RabbitMQ worker with batch persistence where appropriate
+- Retry policy, dead-letter queue, delivery state machine
+- SMTP or one provider adapter
+- Docker Compose and integration tests
+Success metric: no lost committed jobs in tested failure scenarios; duplicate processing does not create duplicate internal job records.
+
+Phase 2 — CI/CD email testing
+
+Goal: Make this your first differentiator.
+- GitHub Actions integration
+- Email template previews and rendering tests
+- Missing-variable and broken-link checks
+- Tests for webhook signatures and idempotency
+- Failure-injection tests for database, broker, and provider errors
+- Pull-request report with pass/fail results
+Success metric: demonstrate a deployment that your gate correctly blocks because of a reproducible email regression.
+
+Phase 3 — Agentic reliability
+
+Goal: Diagnose and safely resolve real incidents.
+- Structured error classification
+- Queue and provider anomaly detection
+- Root-cause reports linked to deployments
+- Approved remediation tools with strict action limits
+- Human approval for risky changes
+- Incident history and audit trail
+Success metric: on a test set of injected failures, measure diagnosis accuracy, recovery time, false actions, and human intervention rate.
+
+Phase 4 — Hosted SaaS
+
+Goal: Turn the prototype into a product customers can use.
+- Multi-tenant authentication and API keys
+- Usage metering and subscription billing
+- Tenant-level quotas and rate limits
+- Secrets management and tenant isolation
+- Hosted dashboard, documentation, and onboarding
+- Basic operational monitoring and backups
+Success metric: onboard 3–5 design partners and observe whether they use the product repeatedly and will pay for it.
