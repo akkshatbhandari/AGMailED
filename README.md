@@ -20,3 +20,6 @@ Automatically retry transient failures, apply backoff, isolate poison messages, 
 
 4. Cost and Provider Intelligence
 Track cost per successfully accepted email, provider error rates, queue latency, and retry overhead. Recommend a provider change or fallback when configured constraints are met.
+
+
+“Catch email delivery failures before deployment, explain failures in production, and recover automatically when it is safe.”
