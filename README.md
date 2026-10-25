@@ -1,4 +1,29 @@
-# real_time_email_queue_system
+provider-independent email orchestration layer with reliability and recovery features.
+
+orchestrates email jobs across providers and provides durable acceptance, idempotent job submission, retry orchestration, dead-letter handling, and unified observability.
+
+core responsibilities
+- Provider abstraction: Integrate with Resend, AWS SES, and other providers through a common interface.
+- Durable job acceptance: Persist an email job before returning 202 Accepted to the customer's application.
+- Idempotency: Prevent duplicate job creation when customers retry the same submission.
+- Retry orchestration: Retry transient failures using bounded exponential backoff.
+- Dead-letter queue (DLQ): Isolate jobs that exhaust retries and support controlled replay.
+- Unified status tracking: Track the lifecycle from job acceptance through provider submission and delivery events.
+
+
+What it is?
+An email job orchestrator	
+A reliability layer above providers	
+A unified API and status layer	
+A recovery and observability platform	
+
+What it isn't?
+An email delivery infrastructure replacement
+A guarantee that every email reaches the inbox
+Just another wrapper around services like Resend
+A substitute for provider deliverability and reputation management
+
+
 
 self-healing, AI-assisted email delivery platform with CI/CD-native reliability controls.
 
