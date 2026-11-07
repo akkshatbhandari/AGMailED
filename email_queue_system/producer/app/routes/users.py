@@ -4,6 +4,8 @@ from fastapi import APIRouter
 from fastapi import Depends
 from fastapi import HTTPException
 
+from datetime import datetime
+
 from sqlalchemy.orm import Session
 
 from ..database import get_db
@@ -15,7 +17,9 @@ from ..schemas.user import UserCreate
 from ..schemas.user import UserResponse
 
 from ..services.email_service import EmailService
+from ..services.s3_service import S3Service
 
+s3_service = S3Service()
 
 router = APIRouter(
     prefix="/users",
@@ -68,12 +72,18 @@ def create_user(
     db.flush()
 
     # --------------------------------
-    # Create email
+    # Create email & S3 template asset
     # --------------------------------
-
     email_data = EmailService.create_welcome_email(
         name=user.name,
         email=user.email,
+    )
+
+    s3_key = f"templates/welcome_{user.id}_{int(datetime.utcnow().timestamp())}.html"
+    s3_service.upload_file(
+        file_bytes=email_data["html_body"].encode("utf-8"),
+        object_key=s3_key,
+        content_type="text/html",
     )
 
     email_job = EmailJob(
@@ -81,6 +91,7 @@ def create_user(
         recipient=email_data["recipient"],
         subject=email_data["subject"],
         body=email_data["body"],
+        s3_asset_key=s3_key,
         status="PENDING",
     )
 
@@ -98,6 +109,8 @@ def create_user(
         "recipient": email_job.recipient,
         "subject": email_job.subject,
         "body": email_job.body,
+        "html_body": email_data.get("html_body"),
+        "s3_asset_key": s3_key,
         "retry_count": 0,
     }
 

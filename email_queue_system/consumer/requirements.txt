@@ -3,3 +3,4 @@ boto3
 python-dotenv
 sqlalchemy
 psycopg[binary]
+# resend  # Optional: un-comment when you switch EMAIL_PROVIDER to resend

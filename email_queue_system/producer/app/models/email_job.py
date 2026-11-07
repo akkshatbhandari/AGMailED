@@ -64,3 +64,8 @@ class EmailJob(Base):
         DateTime(timezone=True),
         nullable=True,
     )
+
+    s3_asset_key: Mapped[str | None] = mapped_column(
+        String(500),
+        nullable = True,
+    )

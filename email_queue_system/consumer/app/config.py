@@ -33,6 +33,22 @@ class Settings:
         "email_queue",
     )
 
+    RABBITMQ_DLQ = os.getenv(
+        "RABBITMQ_DLQ",
+        "email_dead_letter_queue",
+    )
+
+    # Email provider: "smtp" (default) or "resend"
+    EMAIL_PROVIDER = os.getenv(
+        "EMAIL_PROVIDER",
+        "smtp",
+    ).strip().lower()
+
+    RESEND_API_KEY = os.getenv(
+        "RESEND_API_KEY",
+        "",
+    )
+
     SMTP_HOST = os.getenv(
         "SMTP_HOST",
         "localhost",
@@ -54,6 +70,13 @@ class Settings:
         "EMAIL_FROM",
         "noreply@example.com",
     )
+
+    # S3 Object Storage
+    S3_ENDPOINT_URL = os.getenv("S3_ENDPOINT_URL")
+    S3_ACCESS_KEY = os.getenv("S3_ACCESS_KEY")
+    S3_SECRET_KEY = os.getenv("S3_SECRET_KEY")
+    S3_BUCKET_NAME = os.getenv("S3_BUCKET_NAME")
+    S3_REGION = os.getenv("S3_REGION", "us-east-2")
 
 
 settings = Settings()
