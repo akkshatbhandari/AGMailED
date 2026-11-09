@@ -1,5 +1,6 @@
 import json
 import logging
+import signal
 from datetime import datetime, timezone
 
 import pika
@@ -215,6 +216,19 @@ def process_message(
 def start_worker():
     rabbitmq.connect()
 
+    def shutdown_handler(signum, frame):
+        signal_name = signal.Signals(signum).name
+        print(f"\n[Shutdown] Received {signal_name}. Stopping consumer gracefully...")
+        try:
+            if rabbitmq.channel and rabbitmq.channel.is_open:
+                rabbitmq.channel.stop_consuming()
+        except Exception as e:
+            print(f"[Shutdown] Error stopping consumption: {e}")
+
+    # Register OS signals for graceful termination (Ctrl+C and Docker/K8s stop)
+    signal.signal(signal.SIGINT, shutdown_handler)
+    signal.signal(signal.SIGTERM, shutdown_handler)
+
     print("================================")
     print("Email Consumer Started")
     print(f"Queue: {rabbitmq.queue}")
@@ -231,9 +245,12 @@ def start_worker():
 
     try:
         rabbitmq.channel.start_consuming()
-    except KeyboardInterrupt:
-        print("Stopping consumer...")
+    except Exception as e:
+        print(f"Consumer encountered exception: {e}")
+    finally:
+        print("[Shutdown] Closing RabbitMQ connection...")
         rabbitmq.close()
+        print("[Shutdown] Consumer stopped cleanly.")
 
 
 if __name__ == "__main__":

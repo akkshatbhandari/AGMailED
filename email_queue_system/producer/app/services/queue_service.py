@@ -22,14 +22,17 @@ class QueueService:
     def _get_channel(self):
         """Returns an active channel, reconnecting if closed or None."""
         if self._connection is None or self._connection.is_closed:
-            credentials = pika.PlainCredentials(self.username, self.password)
-            parameters = pika.ConnectionParameters(
-                host = self.host,
-                port = self.port,
-                credentials = credentials,
-                heartbeat = 60,
-                blocked_connection_timeout = 30
-            )
+            if getattr(settings, "RABBITMQ_URL", None):
+                parameters = pika.URLParameters(settings.RABBITMQ_URL)
+            else:
+                credentials = pika.PlainCredentials(self.username, self.password)
+                parameters = pika.ConnectionParameters(
+                    host=self.host,
+                    port=self.port,
+                    credentials=credentials,
+                    heartbeat=60,
+                    blocked_connection_timeout=30,
+                )
 
             self._connection = pika.BlockingConnection(parameters)
             self._channel = None

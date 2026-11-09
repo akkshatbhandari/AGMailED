@@ -12,18 +12,21 @@ class RabbitMQConsumer:
         self.dlq = getattr(settings, "RABBITMQ_DLQ", "email_dead_letter_queue")
 
     def connect(self):
-        credentials = pika.PlainCredentials(
-            settings.RABBITMQ_USER,
-            settings.RABBITMQ_PASSWORD,
-        )
+        if getattr(settings, "RABBITMQ_URL", None):
+            parameters = pika.URLParameters(settings.RABBITMQ_URL)
+        else:
+            credentials = pika.PlainCredentials(
+                settings.RABBITMQ_USER,
+                settings.RABBITMQ_PASSWORD,
+            )
 
-        parameters = pika.ConnectionParameters(
-            host=settings.RABBITMQ_HOST,
-            port=settings.RABBITMQ_PORT,
-            credentials=credentials,
-            heartbeat=60,
-            blocked_connection_timeout=30,
-        )
+            parameters = pika.ConnectionParameters(
+                host=settings.RABBITMQ_HOST,
+                port=settings.RABBITMQ_PORT,
+                credentials=credentials,
+                heartbeat=60,
+                blocked_connection_timeout=30,
+            )
 
         self.connection = pika.BlockingConnection(parameters)
         self.channel = self.connection.channel()

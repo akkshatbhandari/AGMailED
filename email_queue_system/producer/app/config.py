@@ -11,6 +11,7 @@ class Settings:
     DATABASE_URL = os.getenv("DATABASE_URL")
 
     # RabbitMQ
+    RABBITMQ_URL = os.getenv("RABBITMQ_URL")
     RABBITMQ_HOST = os.getenv("RABBITMQ_HOST", "localhost")
     RABBITMQ_PORT = int(os.getenv("RABBITMQ_PORT", "5672"))
 
